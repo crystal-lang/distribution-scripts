@@ -18,12 +18,11 @@ RUN git clone https://github.com/ivmai/bdwgc \
  && make -j$(nproc)
 
 FROM alpine:3.24
-ARG llvm_version=22
 
 # Install dependencies
 RUN apk add --no-cache \
       # Statically-compiled llvm
-      llvm${llvm_version}-dev llvm${llvm_version}-static \
+      llvm-dev llvm-static \
       # Static stdlib dependencies
       gc-dev gc-static zlib-static yaml-static libxml2-static pcre2-dev pcre2-static zstd-static \
       # Static compiler dependencies
@@ -40,7 +39,7 @@ ENV CFLAGS="-fPIC -pipe ${release:+-O2}"
 # This particularly affects libgc which was bundled upto Crystal 1.12
 ENV CRYSTAL_LIBRARY_PATH=""
 
-RUN llvm${llvm_version}-config --version
+RUN llvm-config --version
 
 ARG previous_crystal_release
 ADD ${previous_crystal_release} /tmp/crystal.tar.gz
