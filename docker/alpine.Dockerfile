@@ -1,6 +1,5 @@
 ARG base_docker_image=alpine:3.24
 FROM ${base_docker_image} AS runtime
-ARG llvm_version=22
 
 RUN \
   apk add --update --no-cache --force-overwrite \
@@ -27,7 +26,7 @@ FROM runtime AS build
 
 RUN \
   apk add --update --no-cache --force-overwrite \
-    llvm${llvm_version}-dev llvm${llvm_version}-static \
+    llvm-dev llvm-static \
     libevent-static g++ libffi-dev
 
 CMD ["/bin/sh"]
