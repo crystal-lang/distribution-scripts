@@ -1,0 +1,90 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "separateMajorMinor": false,
+  "labels": ["dependencies"],
+  "dockerfile": {
+    "managerFilePatterns": [
+      "/(^|/)([^/]*\\.)?[Dd]ockerfile(\\.[^/]*)?$/"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Keep older debian base image to ensure glibc compatibility for portable linux libraries",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Dependencies of the linux package build (linux/) get their own branches and PRs, separate from the same dependency in docker/",
+      "matchFileNames": [
+        "linux/**"
+      ],
+      "additionalBranchPrefix": "linux-",
+      "commitMessagePrefix": "linux:"
+    },
+    {
+      "description": "Dependencies of the docker images (docker/)",
+      "matchFileNames": [
+        "docker/**"
+      ],
+      "additionalBranchPrefix": "docker-",
+      "commitMessagePrefix": "docker:"
+    },
+    {
+      "groupName": "GH Actions",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "schedule": [
+        "after 5am and before 8am on Wednesday"
+      ]
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Dependency versions in linux/Makefile",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^linux/Makefile$/"
+      ],
+      "matchStrings": [
+        "SHARDS_VERSION\\s*=\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s"
+      ],
+      "depNameTemplate": "crystal-lang/shards",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^linux/Makefile$/"
+      ],
+      "matchStrings": [
+        "GC_VERSION\\s*=\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s"
+      ],
+      "depNameTemplate": "ivmai/bdwgc",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^linux/Makefile$/"
+      ],
+      "matchStrings": [
+        "LIBPCRE2_VERSION\\s*=\\s*(?<currentValue>\\d+\\.\\d+)\\s"
+      ],
+      "depNameTemplate": "PCRE2Project/pcre2",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^pcre2-(?<version>\\d+\\.\\d+)$",
+      "versioningTemplate": "loose"
+    }
+  ]
+}
