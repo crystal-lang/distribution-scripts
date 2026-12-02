@@ -117,5 +117,5 @@ build do
   # Lipo them up
   command "lipo -create -output bin/shards bin/shards_x86_64 bin/shards_arm64"
 
-  copy "bin/shards", "#{install_dir}/embedded/bin/shards"
+  copy "bin/shards", "#{install_dir}/bin/shards"
 end

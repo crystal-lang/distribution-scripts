@@ -10,6 +10,6 @@ if [ "$(uname)" = "Darwin" ] && [ "$(uname -r|cut -f1 -d.)" -ge 15 ]; then
 fi
 
 ln -nfs /opt/crystal/bin/crystal ${INSTALL_PATH}/bin/crystal
-ln -nfs /opt/crystal/embedded/bin/shards ${INSTALL_PATH}/bin/shards
+ln -nfs /opt/crystal/bin/shards ${INSTALL_PATH}/bin/shards
 
 exit 0
