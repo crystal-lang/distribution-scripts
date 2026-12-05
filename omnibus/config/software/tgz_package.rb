@@ -9,9 +9,9 @@ build do
     version.gsub!("/", "-")
     tgz_name = "#{project.name}-#{version}-#{ohai['os']}-#{ohai['kernel']['machine']}.tar.gz"
     if macos? || mac_os_x?
-      transform = "-s /./#{project.name}-#{version}/"
+      transform = "-s /./#{project.name}-#{version}/S"
     else
-      transform = %(--transform="s/./#{project.name}-#{version}/")
+      transform = %(--transform="s/./#{project.name}-#{version}/S")
     end
 
     command "tar czf #{destination}/#{tgz_name} #{transform} -C #{install_dir} .",
