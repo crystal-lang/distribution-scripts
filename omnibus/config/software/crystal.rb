@@ -33,9 +33,11 @@ output_path = "#{install_dir}/bin"
 output_bin = "#{output_path}/crystal"
 
 # The compiler finds the standard library and the embedded libraries relative
-# to its own location, so it needs no wrapper script. The single quotes are
-# part of the value: the Makefile passes it unquoted to the shell.
-config_paths = %q(CRYSTAL_CONFIG_PATH="'\$\$ORIGIN/../src'" CRYSTAL_CONFIG_LIBRARY_PATH="'\$\$ORIGIN/../embedded/lib'")
+# to its own location, so it needs no wrapper script. The standard library is
+# installed where the Makefile's default CRYSTAL_CONFIG_PATH expects it; the
+# library path still differs from its default. The single quotes are part of
+# the value: the Makefile passes it unquoted to the shell.
+config_paths = %q(CRYSTAL_CONFIG_LIBRARY_PATH="'\$\$ORIGIN/../embedded/lib'")
 
 if FIRST_RUN
   env["PATH"] = "#{project_dir}/deps:#{env["PATH"]}"
@@ -107,7 +109,7 @@ build do
     end
   end
 
-  sync "#{project_dir}/src", "#{install_dir}/src"
+  sync "#{project_dir}/src", "#{install_dir}/share/crystal/src"
   sync "#{project_dir}/etc", "#{install_dir}/etc"
   sync "#{project_dir}/samples", "#{install_dir}/samples"
 end
