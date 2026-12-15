@@ -34,7 +34,8 @@ build do
 
   command "./configure" \
           " --disable-shared" \
-          " --prefix=#{install_dir}/embedded", env: env
+          " --prefix=#{install_dir}/embedded" \
+          " --libdir=#{install_dir}/lib/crystal", env: env
 
   make "-j #{workers}", env: env
   make "-j #{workers} install", env: env

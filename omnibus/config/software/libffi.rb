@@ -39,6 +39,7 @@ build do
   # disable option checking as disable-docs is 3.3+ only
   configure_command = ["--disable-option-checking",
                        "--disable-docs",
+                       "--libdir=#{install_dir}/lib/crystal",
   ]
 
   # AIX's old version of patch doesn't like the patch here
@@ -55,6 +56,6 @@ build do
 
   # libffi's default install location of header files is awful...
   mkdir "#{install_dir}/embedded/include"
-  copy "#{install_dir}/embedded/lib/libffi-#{version}/include/*", "#{install_dir}/embedded/include/"
+  copy "#{install_dir}/lib/crystal/libffi-#{version}/include/*", "#{install_dir}/embedded/include/"
 
 end
