@@ -19,8 +19,8 @@ dependency "llvm_bin" unless FIRST_RUN
 dependency "libffi"
 
 env = with_standard_compiler_flags(with_embedded_path(
-  "LIBRARY_PATH" => "#{install_dir}/embedded/lib",
-  "CRYSTAL_LIBRARY_PATH" => "#{install_dir}/embedded/lib",
+  "LIBRARY_PATH" => "#{install_dir}/lib/crystal",
+  "CRYSTAL_LIBRARY_PATH" => "#{install_dir}/lib/crystal",
 ))
 env["CFLAGS"] << " -fPIC -arch arm64 -arch x86_64"
 env["CPPFLAGS"] = env["CPPFLAGS"].gsub("-arch arm64 -arch x86_64", "")
@@ -33,9 +33,9 @@ output_path = "#{install_dir}/bin"
 output_bin = "#{output_path}/crystal"
 
 # The compiler finds the standard library and the embedded libraries relative
-# to its own location, so it needs no wrapper script. The single quotes are
-# part of the value: the Makefile passes it unquoted to the shell.
-config_paths = %q(CRYSTAL_CONFIG_PATH="'\$\$ORIGIN/../src'" CRYSTAL_CONFIG_LIBRARY_PATH="'\$\$ORIGIN/../embedded/lib'")
+# to its own location, so it needs no wrapper script: they are installed where
+# the Makefile's default CRYSTAL_CONFIG_PATH and CRYSTAL_CONFIG_LIBRARY_PATH
+# expect them.
 
 if FIRST_RUN
   env["PATH"] = "#{project_dir}/deps:#{env["PATH"]}"
@@ -71,7 +71,7 @@ build do
 
   # Compile native
   native_target = "#{ohai['kernel']['machine']}-apple-macosx#{ENV["MACOSX_DEPLOYMENT_TARGET"]}"
-  make "crystal stats=true release=true FLAGS=\"#{crflags}\" CRYSTAL_CONFIG_TARGET=#{native_target} #{config_paths} O=#{output_path}", env: env
+  make "crystal stats=true release=true FLAGS=\"#{crflags}\" CRYSTAL_CONFIG_TARGET=#{native_target} O=#{output_path}", env: env
   move output_bin, "#{output_bin}_#{ohai['kernel']['machine']}"
 
   # Clean up
@@ -86,7 +86,7 @@ build do
 
   other_machine = ohai['kernel']['machine'] == "x86_64" ? "arm64" : "x86_64"
   other_target = "#{other_machine}-apple-macosx#{ENV["MACOSX_DEPLOYMENT_TARGET"]}"
-  make "crystal stats=true release=true target=#{other_target} FLAGS=\"#{crflags}\" CRYSTAL_CONFIG_TARGET=#{other_target} #{config_paths} O=#{output_path}", env: env
+  make "crystal stats=true release=true target=#{other_target} FLAGS=\"#{crflags}\" CRYSTAL_CONFIG_TARGET=#{other_target} O=#{output_path}", env: env
 
   command "clang #{output_path}/crystal.o -o #{output_bin}_#{other_machine} -target #{other_target} #{llvm_ext} `llvm-config --libs --system-libs --ldflags 2>/dev/null` -lstdc++ -lpcre2-8 -lgc -lpthread -liconv -ldl -v", env: env
   delete "#{output_path}/crystal.o"
@@ -107,7 +107,7 @@ build do
     end
   end
 
-  sync "#{project_dir}/src", "#{install_dir}/src"
+  sync "#{project_dir}/src", "#{install_dir}/share/crystal/src"
   sync "#{project_dir}/etc", "#{install_dir}/etc"
   sync "#{project_dir}/samples", "#{install_dir}/samples"
 end

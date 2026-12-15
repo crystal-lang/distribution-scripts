@@ -91,8 +91,8 @@ source url: "https://github.com/crystal-lang/shards/archive/v#{version}.tar.gz"
 
 relative_path "shards-#{version}"
 env = with_standard_compiler_flags(with_embedded_path(
-  "LIBRARY_PATH" => "#{install_dir}/embedded/lib",
-  "CRYSTAL_LIBRARY_PATH" => "#{install_dir}/embedded/lib"
+  "LIBRARY_PATH" => "#{install_dir}/lib/crystal",
+  "CRYSTAL_LIBRARY_PATH" => "#{install_dir}/lib/crystal"
 ))
 env["CFLAGS"] << " -fPIC -arch arm64 -arch x86_64"
 env["CPPFLAGS"] = env["CPPFLAGS"].gsub("-arch arm64 -arch x86_64", "")
@@ -112,7 +112,7 @@ build do
   other_target = "#{other_machine}-apple-macosx#{ENV["MACOSX_DEPLOYMENT_TARGET"]}"
   crflags += " --cross-compile --target #{other_target}"
   make "bin/shards CRYSTAL=#{install_dir}/bin/crystal FLAGS='#{crflags}'", env: env
-  command "clang bin/shards.o -o bin/shards_#{other_machine} -target #{other_target} -L#{install_dir}/embedded/lib -lyaml -lpcre2-8 -lgc -lpthread -liconv -ldl", env: env
+  command "clang bin/shards.o -o bin/shards_#{other_machine} -target #{other_target} -L#{install_dir}/lib/crystal -lyaml -lpcre2-8 -lgc -lpthread -liconv -ldl", env: env
 
   # Lipo them up
   command "lipo -create -output bin/shards bin/shards_x86_64 bin/shards_arm64"

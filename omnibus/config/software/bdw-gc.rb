@@ -44,7 +44,8 @@ build do
           " --disable-dependency-tracking" \
           " --disable-shared" \
           " --enable-large-config" \
-          " --prefix=#{install_dir}/embedded", env: env
+          " --prefix=#{install_dir}/embedded" \
+          " --libdir=#{install_dir}/lib/crystal", env: env
 
 
   make "-j #{workers}"

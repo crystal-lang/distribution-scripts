@@ -30,6 +30,7 @@ build do
 
   command "./configure" \
           " --prefix=#{install_dir}/embedded" \
+          " --libdir=#{install_dir}/lib/crystal" \
           " --disable-cpp" \
           " --disable-shared" \
           " --enable-unicode-properties" \
